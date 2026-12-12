@@ -1,10 +1,12 @@
-
 from urllib.parse import urlsplit
 import ipaddress
 
 
-def extract_url_features(url):
-
+def extract_url_features(url: str) -> dict:
+    """
+    Extracts the exact 7 numerical features expected by qr_sentinel_model.pkl
+    and build_dataset.py. DO NOT alter keys or order without retraining the model.
+    """
     # Prepare URL for analysis
     url = url.strip()
     parsed = urlsplit(
@@ -49,3 +51,21 @@ def extract_url_features(url):
     }
 
     return features
+
+
+def extract_readable_features(url: str) -> dict:
+    """
+    Formats the extracted URL signals into clean booleans and UI-friendly keys
+    matching the Frontend/Backend JSON API contract.
+    """
+    raw = extract_url_features(url)
+
+    return {
+        "has_https": bool(raw["https"]),
+        "url_length": raw["url_length"],
+        "has_ip": bool(raw["has_ip_address"]),
+        "has_at_symbol": bool(raw["has_at_symbol"]),
+        "domain_hyphen_count": raw["domain_hyphen_count"],
+        "subdomain_count": raw["subdomain_count"],
+        "suspicious_keywords": bool(raw["has_suspicious_words"])
+    }
